@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ультра-Калькулятор: Лаборатория Безумия</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые переменные тем (по умолчанию: Модерн) */
+        :root {
+            --bg-page: #0b0f19;
+            --bg-card: rgba(20, 27, 45, 0.85);
+            --bg-card-border: rgba(255, 255, 255, 0.08);
+            --bg-screen: #0f1626;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --screen-text: #f8fafc;
+            --screen-sub: #64748b;
+            --btn-bg: rgba(30, 41, 59, 0.9);
+            --btn-hover: rgba(51, 65, 85, 0.95);
+            --btn-text: #f1f5f9;
+            --btn-border: rgba(255, 255, 255, 0.06);
+            --btn-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+            --btn-op-bg: linear-gradient(135deg, #3b82f6, #6366f1);
+            --btn-op-text: #ffffff;
+            --btn-eq-bg: linear-gradient(135deg, #10b981, #059669);
+            --btn-eq-text: #ffffff;
+            --btn-danger-bg: rgba(239, 68, 68, 0.18);
+            --btn-danger-text: #fca5a5;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+            --font-display: 'Inter', sans-serif;
+            --font-screen: 'JetBrains Mono', monospace;
+            --card-radius: 1.5rem;
+            --btn-radius: 1rem;
+        }
+
+        /* Тема: Ретро 90-х */
+        body[data-theme="retro"] {
+            --bg-page: #c8c4b8;
+            --bg-card: #d8d4c8;
+            --bg-card-border: #8b8676;
+            --bg-screen: #9bb088;
+            --text-main: #1f2419;
+            --text-muted: #525247;
+            --screen-text: #1c2814;
+            --screen-sub: #3d4d31;
+            --btn-bg: #ebe7dc;
+            --btn-hover: #f5f2e9;
+            --btn-text: #1f2419;
+            --btn-border: #9a9484;
+            --btn-shadow: 0 4px 0 #8b8676, inset 0 2px 0 #ffffff;
+            --btn-op-bg: #5d6459;
+            --btn-op-text: #f5f2e9;
+            --btn-eq-bg: #c24b2c;
+            --btn-eq-text: #ffffff;
+            --btn-danger-bg: #8c2d19;
+            --btn-danger-text: #ffe4de;
+            --accent: #c24b2c;
+            --accent-glow: rgba(194, 75, 44, 0.2);
+            --font-screen: 'VT323', monospace;
+            --card-radius: 0.75rem;
+            --btn-radius: 0.45rem;
+        }
+
+        /* Тема: Неон Киберпанк */
+        body[data-theme="cyberpunk"] {
+            --bg-page: #05050a;
+            --bg-card: rgba(10, 10, 22, 0.92);
+            --bg-card-border: rgba(0, 240, 255, 0.45);
+            --bg-screen: #040409;
+            --text-main: #e0faff;
+            --text-muted: #7dd3fc;
+            --screen-text: #00f0ff;
+            --screen-sub: #ff2a85;
+            --btn-bg: #0f0f23;
+            --btn-hover: #181838;
+            --btn-text: #00f0ff;
+            --btn-border: rgba(0, 240, 255, 0.35);
+            --btn-shadow: 0 0 12px rgba(0, 240, 255, 0.15), inset 0 0 8px rgba(0, 240, 255, 0.08);
+            --btn-op-bg: linear-gradient(135deg, #ff2a85, #9d00ff);
+            --btn-op-text: #ffffff;
+            --btn-eq-bg: linear-gradient(135deg, #00f0ff, #0080ff);
+            --btn-eq-text: #020617;
+            --btn-danger-bg: rgba(255, 42, 133, 0.2);
+            --btn-danger-text: #ff7ab6;
+            --accent: #00f0ff;
+            --accent-glow: rgba(0, 240, 255, 0.45);
+            --font-screen: 'JetBrains Mono', monospace;
+            --card-radius: 0.5rem;
+            --btn-radius: 0.35rem;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: var(--font-display);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        /* Ретро фон */
+        body[data-theme="retro"]::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Киберпанк сетка */
+        body[data-theme="cyberpunk"]::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 42, 133, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lab-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: var(--card-radius);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            transition: all 0.35s ease;
+        }
+
+        body[data-theme="cyberpunk"] .lab-card {
+            box-shadow: 0 0 28px rgba(0, 240, 255, 0.14), 0 0 60px rgba(255, 42, 133, 0.08);
+        }
+
+        body[data-theme="retro"] .lab-card {
+            box-shadow: 0 10px 0 #8b8676, 0 18px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .calc-screen {
+            background: var(--bg-screen);
+            border: 1px solid var(--bg-card-border);
+            font-family: var(--font-screen);
+            color: var(--screen-text);
+            border-radius: calc(var(--card-radius) * 0.65);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body[data-theme="retro"] .calc-screen {
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.25);
+            border: 3px solid #6e7060;
+        }
+
+        body[data-theme="cyberpunk"] .calc-screen {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+            border-color: rgba(0, 240, 255, 0.5);
+        }
+
+        .calc-btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--btn-border);
+            border-radius: var(--btn-radius);
+            box-shadow: var(--btn-shadow);
+            font-weight: 700;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .calc-btn:hover:not(:disabled) {
+            background: var(--btn-hover);
+            filter: brightness(1.05);
+        }
+
+        .calc-btn:active:not(:disabled) {
+            transform: translateY(2px) scale(0.97);
+        }
+
+        body[data-theme="retro"] .calc-btn:active:not(:disabled) {
+            box-shadow: 0 1px 0 #8b8676, inset 0 1px 0 #ffffff;
+            transform: translateY(3px);
+        }
+
+        .calc-btn.op {
+            background: var(--btn-op-bg);
+            color: var(--btn-op-text);
+        }
+
+        .calc-btn.eq {
+            background: var(--btn-eq-bg);
+            color: var(--btn-eq-text);
+        }
+
+        .calc-btn.danger {
+            background: var(--btn-danger-bg);
+            color: var(--btn-danger-text);
+        }
+
+        .calc-btn:disabled {
+            opacity: 0.28;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Состояние падения кнопок */
+        .calc-btn.falling {
+            position: fixed !important;
+            z-index: 60 !important;
+            pointer-events: none;
+            margin: 0 !important;
+            transition: none !important;
+        }
+
+        /* Тряска для 666 */
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-8px, 4px) rotate(-1deg); }
+            30% { transform: translate(8px, -4px) rotate(1deg); }
+            45% { transform: translate(-6px, -6px) rotate(-0.8deg); }
+            60% { transform: translate(6px, 5px) rotate(0.8deg); }
+            75% { transform: translate(-4px, 3px) rotate(-0.4deg); }
+            90% { transform: translate(4px, -2px) rotate(0.4deg); }
+        }
+        .shake-it {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both 3;
+        }
+
+        /* Глитч эффект для 404 */
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: -2px 0 #ff2a85, 2px 0 #00f0ff; }
+            25% { transform: translate(-2px, 1px); text-shadow: 2px 0 #ff2a85, -2px 0 #00f0ff; }
+            50% { transform: translate(2px, -1px); text-shadow: -2px 0 #00f0ff, 2px 0 #ff2a85; }
+            75% { transform: translate(-1px, -1px); text-shadow: 2px 0 #00f0ff, -2px 0 #ff2a85; }
+            100% { transform: translate(0); text-shadow: none; }
+        }
+        .glitch-text {
+            animation: glitch 0.25s infinite;
+            color: #ff2a85 !important;
+        }
+
+        /* Появление конфетти и модалки */
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Красивый скроллбар для истории */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+
+        /* Слайдеры */
+        input[type="range"] {
+            accent-color: var(--accent);
+        }
+
+        /* Контейнер Матрицы и Конфетти */
+        #matrixCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+        #matrixCanvas { z-index: 1; opacity: 0; transition: opacity 0.4s ease; }
+        #matrixCanvas.active { opacity: 0.72; }
+        #confettiCanvas { z-index: 70; }
+
+        /* Сканлайны на экране для ретро */
+        body[data-theme="retro"] .calc-screen::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.06) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* Красный оттенок для 666 */
+        body.cursed-mode::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(220,38,38,0.08) 0%, rgba(127,29,29,0.55) 100%);
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body data-theme="modern" class="relative p-3 sm:p-5 md:p-6">
+
+    <!-- Канвасы для эффектов -->
+    <canvas id="matrixCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Модалка мемного призрака (код 666) -->
+    <div id="ghostModal" class="hidden fixed inset-0 z-80 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" style="z-index: 80;">
+        <div class="pop-in bg-slate-900 border-2 border-red-500 rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl">
+            <div class="text-7xl sm:text-8xl mb-3 select-none animate-bounce">👻</div>
+            <h2 class="text-2xl font-extrabold text-red-400 mb-2">БУУ! СКРИМЕР-ЛАЙТ</h2>
+            <p class="text-slate-300 text-sm mb-5">
+                Без стробоскопов и инфарктов! Зато калькулятор честно постарался тебя напугать.
+            </p>
+            <button id="closeGhostBtn" class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition cursor-pointer">
+                Фух, закрыть
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (тост) -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-white/15 text-white text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <!-- Основной контейнер -->
+    <div class="relative z-10 max-w-6xl mx-auto flex flex-col gap-4">
+
+        <!-- Верхняя панель управления -->
+        <header class="lab-card p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-bold shrink-0"
+                     style="background: var(--btn-op-bg); color: var(--btn-op-text);">
+                    🧪
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold leading-tight">Ультра-Калькулятор</h1>
+                    <p class="text-xs" style="color: var(--text-muted);">Лаборатория Безумия • пасхалки, физика и сарказм</p>
+                </div>
+            </div>
+
+            <!-- Переключатель эпох -->
+            <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-xl border border-white/10 bg-black/15">
+                <button data-theme-btn="retro" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Ретро 90-х</button>
+                <button data-theme-btn="modern" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Модерн</button>
+                <button data-theme-btn="cyberpunk" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">Неон Киберпанк</button>
+            </div>
+
+            <!-- Тумблеры режимов -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-semibold">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-black/15 border border-white/10">
+                    <input type="checkbox" id="liarToggle" class="accent-amber-500 w-3.5 h-3.5 cursor-pointer">
+                    <span>🤥 Врунишка</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-black/15 border border-white/10">
+                    <input type="checkbox" id="sarcasmToggle" checked class="accent-indigo-500 w-3.5 h-3.5 cursor-pointer">
+                    <span>😏 Сарказм</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-black/15 border border-white/10">
+                    <input type="checkbox" id="soundToggle" checked class="accent-emerald-500 w-3.5 h-3.5 cursor-pointer">
+                    <span id="soundLabel">🔊 Звук</span>
+                </label>
+            </div>
+        </header>
+
+        <!-- Основная сетка: Калькулятор + История-мессенджер -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Левая колонка: Калькулятор -->
+            <section id="calcCard" class="lab-card lg:col-span-7 xl:col-span-8 p-4 sm:p-5 flex flex-col gap-4">
+
+                <!-- Вкладки режимов ввода -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex p-1 rounded-xl bg-black/15 border border-white/10 gap-1">
+                        <button data-mode="classic" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">🧮 Классика</button>
+                        <button data-mode="sliders" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">🎚 Слайдеры</button>
+                        <button data-mode="game" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">🎯 Игра «Цель»</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="voiceBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-white/15 bg-black/20 hover:bg-black/35 transition flex items-center gap-1.5 cursor-pointer" title="Голосовой ввод">
+                            <span id="voiceIcon">🎤</span>
+                            <span class="hidden sm:inline">Голос</span>
+                        </button>
+                        <button id="breakBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 transition cursor-pointer">
+                            Сломать 💥
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Плашка игры «Цель» -->
+                <div id="gameBanner" class="hidden rounded-2xl p-3 border border-amber-400/30 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="font-extrabold text-amber-400">🎯 Цель: <span id="gameTarget" class="text-base underline">42</span></span>
+                        <span style="color: var(--text-muted);">Ходов осталось: <strong id="gameMoves" class="text-white">5</strong></span>
+                        <span id="gameBrokenInfo" class="text-red-400 font-semibold"></span>
+                    </div>
+                    <button id="newGameBtn" class="px-3 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-300 font-bold transition cursor-pointer">
+                        Новая цель
+                    </button>
+                </div>
+
+                <!-- Экран калькулятора -->
+                <div class="calc-screen p-4 sm:p-5 flex flex-col gap-1.5 min-h-[140px] justify-between">
+                    <div class="flex items-start justify-between gap-2">
+                        <div id="expressionDisplay" class="text-sm sm:text-base opacity-75 break-all min-h-[1.25rem]" style="color: var(--screen-sub);"></div>
+                        <button id="copyBtn" class="shrink-0 text-xs px-2 py-1 rounded-md bg-white/10 hover:bg-white/20 transition cursor-pointer" title="Скопировать результат">📋</button>
+                    </div>
+
+                    <div id="mainDisplay" class="text-right font-extrabold tracking-tight break-all leading-none py-1 text-4xl sm:text-5xl">0</div>
+
+                    <!-- Пошаговый разбор -->
+                    <div id="stepsDisplay" class="hidden text-xs pt-1 border-t border-white/10 font-mono opacity-90"></div>
+
+                    <!-- Сарказм + Эквиваленты -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <span id="sarcasmDisplay" class="italic opacity-90" style="color: var(--screen-sub);">Готов к вашим гениальным вычислениям...</span>
+                        <div id="equivBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 font-sans font-semibold cursor-pointer hover:bg-white/20 transition" title="Нажми, чтобы сменить единицу измерения">
+                            <span id="equivText">≈ 0 шаурм</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопка восстановления после падения -->
+                <div id="repairWrap" class="hidden">
+                    <button id="repairBtn" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold text-sm sm:text-base shadow-xl transition cursor-pointer">
+                        🔧 Починить калькулятор (вернуть кнопки на место)
+                    </button>
+                </div>
+
+                <!-- РЕЖИМ 1: Классическая клавиатура (+ Игра) -->
+                <div id="classicPad" class="grid grid-cols-4 gap-2.5 sm:gap-3">
+                    <button class="calc-btn danger py-3.5 sm:py-4 text-lg" data-action="clear">C</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-lg" data-value="(">(</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-lg" data-value=")">)</button>
+                    <button class="calc-btn danger py-3.5 sm:py-4 text-lg" data-action="backspace">⌫</button>
+
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="7">7</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="8">8</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="9">9</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-xl" data-value="÷">÷</button>
+
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="4">4</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="5">5</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="6">6</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-xl" data-value="×">×</button>
+
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="1">1</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="2">2</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="3">3</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-xl" data-value="-">−</button>
+
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value="0">0</button>
+                    <button class="calc-btn py-3.5 sm:py-4 text-xl" data-value=".">.</button>
+                    <button class="calc-btn eq py-3.5 sm:py-4 text-xl" data-action="equals">=</button>
+                    <button class="calc-btn op py-3.5 sm:py-4 text-xl" data-value="+">+</button>
+                </div>
+
+                <!-- РЕЖИМ 2: Слайдеры -->
+                <div id="slidersPad" class="hidden flex flex-col gap-4 p-4 rounded-2xl border border-white/10 bg-black/15">
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-sm font-semibold">
+                            <span>Число A</span>
+                            <span id="sliderAVal" class="font-mono text-indigo-400">25</span>
+                        </div>
+                        <input type="range" id="sliderA" min="-500" max="500" value="25" class="w-full h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <button data-sop="+" class="sop-btn px-4 py-2 rounded-xl font-bold text-sm border border-white/15 bg-indigo-500 text-white cursor-pointer">+</button>
+                        <button data-sop="-" class="sop-btn px-4 py-2 rounded-xl font-bold text-sm border border-white/15 bg-black/25 cursor-pointer">−</button>
+                        <button data-sop="×" class="sop-btn px-4 py-2 rounded-xl font-bold text-sm border border-white/15 bg-black/25 cursor-pointer">×</button>
+                        <button data-sop="÷" class="sop-btn px-4 py-2 rounded-xl font-bold text-sm border border-white/15 bg-black/25 cursor-pointer">÷</button>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-sm font-semibold">
+                            <span>Число B</span>
+                            <span id="sliderBVal" class="font-mono text-indigo-400">17</span>
+                        </div>
+                        <input type="range" id="sliderB" min="-500" max="500" value="17" class="w-full h-2 rounded-lg cursor-pointer">
+                    </div>
+
+                    <button id="saveSliderBtn" class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm transition cursor-pointer">
+                        💾 Сохранить результат в историю
+                    </button>
+                </div>
+
+                <!-- Подсказка-чипсы с секретными кодами -->
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                    <span class="font-semibold" style="color: var(--text-muted);">Секретные коды:</span>
+                    <button data-code="1337" class="code-chip px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 font-mono font-bold transition cursor-pointer">1337 Матрица</button>
+                    <button data-code="404" class="code-chip px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/30 hover:bg-pink-500/25 font-mono font-bold transition cursor-pointer">404 Глитч</button>
+                    <button data-code="666" class="code-chip px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/25 font-mono font-bold transition cursor-pointer">666 Скример</button>
+                    <button data-code="42" class="code-chip px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 font-mono font-bold transition cursor-pointer">42 Смысл жизни</button>
+                    <button data-code="2+2" class="code-chip px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/25 font-mono font-bold transition cursor-pointer">2+2 Врунишка</button>
+                </div>
+            </section>
+
+            <!-- Правая колонка: История-мессенджер -->
+            <aside class="lab-card lg:col-span-5 xl:col-span-4 p-4 flex flex-col h-[500px] lg:h-[620px]">
+                <div class="flex items-center justify-between pb-3 border-b border-white/10">
+                    <div>
+                        <h2 class="text-sm font-extrabold">💬 История-чат</h2>
+                        <p class="text-[11px]" style="color: var(--text-muted);">Кликни на ответ, чтобы подставить</p>
+                    </div>
+                    <button id="clearHistoryBtn" class="text-xs px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 font-semibold transition cursor-pointer">
+                        Очистить
+                    </button>
+                </div>
+
+                <div id="historyFeed" class="custom-scroll flex-1 overflow-y-auto py-3 flex flex-col gap-3 pr-1">
+                    <div id="emptyHistory" class="h-full flex flex-col items-center justify-center text-center p-4 opacity-60 text-xs">
+                        <div class="text-3xl mb-2">📭</div>
+                        <p>Пока тут пусто. Посчитай что-нибудь, и здесь появится лента сообщений с возможностью добавлять заметки (например: «на пиццу» или «такси»).</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+           ========================================================= */
+        const state = {
+            theme: 'modern',
+            mode: 'classic', // classic | sliders | game
+            expression: '',
+            displayValue: '0',
+            lastResult: null,
+            lastLiedExpr: null,
+            lastLiedTrueValue: null,
+            equivIndex: 0,
+            isBroken: false,
+            fallingBodies: [],
+            rafPhysicsId: null,
+            sliderOp: '+',
+            history: [],
+            game: {
+                target: 42,
+                movesLeft: 5,
+                brokenKeys: []
+            },
+            matrixTimer: null
+        };
+
+        const equivUnits = [
+            { name: 'шаурм', price: 250, icon: '🌯' },
+            { name: 'чашек кофе', price: 180, icon: '☕' },
+            { name: 'ч работы', price: 450, icon: '⏱' },
+            { name: 'поездок в метро', price: 60, icon: '🚇' },
+            { name: 'пицц', price: 700, icon: '🍕' }
+        ];
+
+        const sarcasmPool = {
+            simple: [
+                'Серьёзно? Для этого нужен калькулятор?',
+                'Я, конечно, посчитал, но в школе было проще.',
+                'Мой процессор даже не вспотел.',
+                'Ладно, притворяюсь, что это было сложно.'
+            ],
+            same: [
+                'Гениально. Результат вообще не изменился.',
+                'Ты проверяешь, не сломался ли я?',
+                'Математика уровня бог.'
+            ],
+            big: [
+                'Считаю бюджет на отпуск?',
+                'Ого, серьёзные суммы пошли!',
+                'Надеюсь, это твоя зарплата, а не долг.'
+            ],
+            negative: [
+                'Ушли в минус. Сочувствую.',
+                'Отрицательный рост — классика!'
+            ],
+            zero: [
+                'Ноль. Пустота. Абсолютный дзен.',
+                'Всё обнулилось, как мои надежды.'
+            ],
+            normal: [
+                'Готово! Не благодари.',
+                'Расчёт завершён с максимальной точностью.',
+                'Бип-буп, вроде правильно.'
+            ]
+        };
+
+        /* =========================================================
+           2. DOM-ЭЛЕМЕНТЫ
+           ========================================================= */
+        const el = {
+            body: document.body,
+            calcCard: document.getElementById('calcCard'),
+            expression: document.getElementById('expressionDisplay'),
+            main: document.getElementById('mainDisplay'),
+            steps: document.getElementById('stepsDisplay'),
+            sarcasm: document.getElementById('sarcasmDisplay'),
+            equivBadge: document.getElementById('equivBadge'),
+            equivText: document.getElementById('equivText'),
+            classicPad: document.getElementById('classicPad'),
+            slidersPad: document.getElementById('slidersPad'),
+            repairWrap: document.getElementById('repairWrap'),
+            repairBtn: document.getElementById('repairBtn'),
+            breakBtn: document.getElementById('breakBtn'),
+            liarToggle: document.getElementById('liarToggle'),
+            sarcasmToggle: document.getElementById('sarcasmToggle'),
+            soundToggle: document.getElementById('soundToggle'),
+            soundLabel: document.getElementById('soundLabel'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            voiceIcon: document.getElementById('voiceIcon'),
+            copyBtn: document.getElementById('copyBtn'),
+            historyFeed: document.getElementById('historyFeed'),
+            emptyHistory: document.getElementById('emptyHistory'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            ghostModal: document.getElementById('ghostModal'),
+            closeGhostBtn: document.getElementById('closeGhostBtn'),
+            toast: document.getElementById('toast'),
+            matrixCanvas: document.getElementById('matrixCanvas'),
+            confettiCanvas: document.getElementById('confettiCanvas'),
+            gameBanner: document.getElementById('gameBanner'),
+            gameTarget: document.getElementById('gameTarget'),
+            gameMoves: document.getElementById('gameMoves'),
+            gameBrokenInfo: document.getElementById('gameBrokenInfo'),
+            newGameBtn: document.getElementById('newGameBtn'),
+            sliderA: document.getElementById('sliderA'),
+            sliderB: document.getElementById('sliderB'),
+            sliderAVal: document.getElementById('sliderAVal'),
+            sliderBVal: document.getElementById('sliderBVal'),
+            saveSliderBtn: document.getElementById('saveSliderBtn')
+        };
+
+        /* =========================================================
+           3. АУДИО-СИНТЕЗАТОР (Web Audio API)
+           ========================================================= */
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playClickSound(type = 'key') {
+            if (!el.soundToggle.checked) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'horror') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(110, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.8);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+                    osc.start(now);
+                    osc.stop(now + 0.85);
+                    return;
+                }
+
+                if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                    return;
+                }
+
+                if (state.theme === 'retro') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(type === 'eq' ? 420 : 620, now);
+                    osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+                    gain.gain.setValueAtTime(0.055, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (state.theme === 'cyberpunk') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(type === 'eq' ? 980 : 1400, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(type === 'eq' ? 540 : 400, now);
+                    osc.frequency.exponentialRampToValueAtTime(160, now + 0.05);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                }
+            } catch (e) {
+                // Игнорируем ограничения автовоспроизведения
+            }
+        }
+
+        /* =========================================================
+           4. УТИЛИТЫ: ТОСТ, КОПИРОВАНИЕ, ФОРМАТИРОВАНИЕ
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            el.toast.textContent = msg;
+            el.toast.classList.remove('opacity-0');
+            el.toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.remove('opacity-100');
+                el.toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function formatNumber(num) {
+            if (!Number.isFinite(num)) return 'Ошибка';
+            const rounded = Math.round(num * 1e8) / 1e8;
+            return String(rounded).replace('.', ',').replace(/,0+$/, '');
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        /* =========================================================
+           5. БЕЗОПАСНЫЙ ПАРСЕР ВЫРАЖЕНИЙ (без eval) + ШАГИ
+           ========================================================= */
+        function tokenize(expr) {
+            const clean = expr
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-')
+                .replace(/,/g, '.')
+                .replace(/\s+/g, '');
+
+            const tokens = [];
+            let i = 0;
+            while (i < clean.length) {
+                const ch = clean[i];
+                if (/[0-9.]/.test(ch)) {
+                    let numStr = '';
+                    while (i < clean.length && /[0-9.]/.test(clean[i])) {
+                        numStr += clean[i++];
+                    }
+                    const val = parseFloat(numStr);
+                    if (Number.isNaN(val)) throw new Error('Неверное число');
+                    tokens.push({ type: 'num', value: val });
+                } else if ('+-*/()'.includes(ch)) {
+                    // Унарный минус
+                    if (ch === '-' && (tokens.length === 0 || tokens[tokens.length - 1].type === 'op' && tokens[tokens.length - 1].value !== ')' || tokens[tokens.length - 1].value === '(')) {
+                        i++;
+                        let numStr = '-';
+                        while (i < clean.length && /[0-9.]/.test(clean[i])) {
+                            numStr += clean[i++];
+                        }
+                        if (numStr === '-') {
+                            tokens.push({ type: 'num', value: 0 });
+                            tokens.push({ type: 'op', value: '-' });
+                        } else {
+                            tokens.push({ type: 'num', value: parseFloat(numStr) });
+                        }
+                    } else {
+                        tokens.push({ type: 'op', value: ch });
+                        i++;
+                    }
+                } else {
+                    throw new Error('Недопустимый символ');
+                }
+            }
+            return tokens;
+        }
+
+        function evaluateWithSteps(expr) {
+            const tokens = tokenize(expr);
+            if (!tokens.length) throw new Error('Пустое выражение');
+
+            const steps = [];
+            const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+            const values = [];
+            const ops = [];
+            let divideByZero = false;
+
+            function applyOp() {
+                const op = ops.pop();
+                const b = values.pop();
+                const a = values.pop();
+                if (a === undefined || b === undefined) throw new Error('Ошибка синтаксиса');
+                let res = 0;
+                if (op === '+') res = a + b;
+                if (op === '-') res = a - b;
+                if (op === '*') res = a * b;
+                if (op === '/') {
+                    if (b === 0) {
+                        divideByZero = true;
+                        throw new Error('DIV_ZERO');
+                    }
+                    res = a / b;
+                }
+                const sym = op === '*' ? '×' : op === '/' ? '÷' : op;
+                steps.push(`${formatNumber(a)} ${sym} ${formatNumber(b)} = ${formatNumber(res)}`);
+                values.push(res);
+            }
+
+            for (const tok of tokens) {
+                if (tok.type === 'num') {
+                    values.push(tok.value);
+                } else if (tok.value === '(') {
+                    ops.push('(');
+                } else if (tok.value === ')') {
+                    while (ops.length && ops[ops.length - 1] !== '(') applyOp();
+                    if (!ops.length) throw new Error('Непарная скобка');
+                    ops.pop();
+                } else {
+                    while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[tok.value]) {
+                        applyOp();
+                    }
+                    ops.push(tok.value);
+                }
+            }
+
+            while (ops.length) {
+                if (ops[ops.length - 1] === '(') throw new Error('Непарная скобка');
+                applyOp();
+            }
+
+            if (divideByZero) throw new Error('DIV_ZERO');
+            if (values.length !== 1 || !Number.isFinite(values[0])) throw new Error('Ошибка вычисления');
+
+            return { value: values[0], steps };
+        }
+
+        /* =========================================================
+           6. ОБНОВЛЕНИЕ ЭКРАНА, САРКАЗМ, ЭКВИВАЛЕНТЫ
+           ========================================================= */
+        function updateEquivalents(val) {
+            if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) {
+                el.equivBadge.classList.add('hidden');
+                return;
+            }
+            const unit = equivUnits[state.equivIndex % equivUnits.length];
+            const amount = val / unit.price;
+            const formatted = amount >= 10 ? Math.round(amount) : Math.round(amount * 10) / 10;
+            el.equivText.textContent = `${unit.icon} ≈ ${formatted} ${unit.name}`;
+            el.equivBadge.classList.remove('hidden');
+        }
+
+        function generateSarcasm(expr, res) {
+            if (!el.sarcasmToggle.checked) return '';
+            const compact = expr.replace(/\s+/g, '');
+            if (compact === '2+2') return 'Серьёзно? Для этого нужен калькулятор?';
+            if (/[×*]1\b|\+0\b|-0\b|[÷/]1\b/.test(compact)) return pickRandom(sarcasmPool.same);
+            if (/^\d{1,2}[+\-×÷*/]\d{1,2}$/.test(compact) && Math.abs(res) <= 30) return pickRandom(sarcasmPool.simple);
+            if (res === 0) return pickRandom(sarcasmPool.zero);
+            if (res < 0) return pickRandom(sarcasmPool.negative);
+            if (Math.abs(res) >= 10000) return pickRandom(sarcasmPool.big);
+            return pickRandom(sarcasmPool.normal);
+        }
+
+        function renderScreen() {
+            el.expression.textContent = state.expression;
+            el.main.textContent = state.displayValue;
+            el.main.classList.remove('glitch-text');
+        }
+
+        /* =========================================================
+           7. ПАСХАЛКИ (1337, 404, 666, 42)
+           ========================================================= */
+        function startMatrix() {
+            const canvas = el.matrixCanvas;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.add('active');
+
+            const cols = Math.floor(canvas.width / 16);
+            const drops = Array(cols).fill(1);
+            const chars = '01アイウエオカキクケコ1337';
+
+            if (state.matrixTimer) clearInterval(state.matrixTimer);
+            let ticks = 0;
+            state.matrixTimer = setInterval(() => {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ff66';
+                ctx.font = '14px monospace';
+                drops.forEach((y, idx) => {
+                    const ch = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(ch, idx * 16, y * 16);
+                    if (y * 16 > canvas.height && Math.random() > 0.97) drops[idx] = 0;
+                    drops[idx]++;
+                });
+                ticks++;
+                if (ticks > 120) {
+                    clearInterval(state.matrixTimer);
+                    canvas.classList.remove('active');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }, 50);
+
+            el.sarcasm.textContent = 'Добро пожаловать в Матрицу, Нео.';
+            showToast('🟢 Режим ХАКЕРА активирован!');
+            playClickSound('win');
+        }
+
+        function launchConfetti() {
+            const canvas = el.confettiCanvas;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 100,
+                r: 4 + Math.random() * 5,
+                dx: (Math.random() - 0.5) * 4,
+                dy: 2.5 + Math.random() * 4,
+                color: ['#f59e0b', '#10b981', '#6366f1', '#ec4899', '#00f0ff'][Math.floor(Math.random() * 5)]
+            }));
+
+            let frames = 0;
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.r, p.r);
+                });
+                frames++;
+                if (frames < 140) requestAnimationFrame(frame);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            frame();
+        }
+
+        function checkEasterEggs(raw) {
+            const code = raw.replace(/\s+/g, '');
+            if (code === '1337') {
+                startMatrix();
+                state.displayValue = 'ELITE';
+                renderScreen();
+                return true;
+            }
+            if (code === '404') {
+                state.displayValue = 'ERROR 404';
+                renderScreen();
+                el.main.classList.add('glitch-text');
+                el.sarcasm.textContent = 'Математика не найдена. Попробуйте перезагрузить вселенную.';
+                playClickSound('horror');
+                showToast('ERROR 404: Математика не найдена');
+                return true;
+            }
+            if (code === '666') {
+                el.body.classList.add('cursed-mode');
+                el.calcCard.classList.add('shake-it');
+                el.ghostModal.classList.remove('hidden');
+                el.sarcasm.textContent = 'Ой-ой, кажется, вы призвали призрака...';
+                playClickSound('horror');
+                setTimeout(() => el.calcCard.classList.remove('shake-it'), 1400);
+                return true;
+            }
+            if (code === '42') {
+                state.displayValue = '42';
+                renderScreen();
+                el.sarcasm.textContent = 'Ответ на главный вопрос жизни, вселенной и всего такого!';
+                launchConfetti();
+                playClickSound('win');
+                return true;
+            }
+            return false;
+        }
+
+        /* =========================================================
+           8. ФИЗИКА ПАДАЮЩИХ КНОПОК (Деление на 0 / Сломать)
+           ========================================================= */
+        function breakCalculator(reason = 'Вы поделили на ноль! Реальность треснула!') {
+            if (state.isBroken) return;
+            state.isBroken = true;
+            playClickSound('horror');
+            el.sarcasm.textContent = reason;
+            el.repairWrap.classList.remove('hidden');
+
+            const buttons = Array.from(el.classicPad.querySelectorAll('.calc-btn'));
+            state.fallingBodies = buttons.map(btn => {
+                const rect = btn.getBoundingClientRect();
+                btn.style.width = `${rect.width}px`;
+                btn.style.height = `${rect.height}px`;
+                btn.style.left = `${rect.left}px`;
+                btn.style.top = `${rect.top}px`;
+                btn.classList.add('falling');
+                return {
+                    el: btn,
+                    x: rect.left,
+                    y: rect.top,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -Math.random() * 8 - 2,
+                    rot: 0,
+                    vrot: (Math.random() - 0.5) * 12,
+                    h: rect.height
+                };
+            });
+
+            const gravity = 0.65;
+            const bounce = 0.52;
+
+            function physicsStep() {
+                if (!state.isBroken) return;
+                const floor = window.innerHeight - 10;
+                state.fallingBodies.forEach(b => {
+                    b.vy += gravity;
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.rot += b.vrot;
+
+                    if (b.y + b.h > floor) {
+                        b.y = floor - b.h;
+                        b.vy *= -bounce;
+                        b.vx *= 0.88;
+                        b.vrot *= 0.85;
+                    }
+                    b.el.style.left = `${b.x}px`;
+                    b.el.style.top = `${b.y}px`;
+                    b.el.style.transform = `rotate(${b.rot}deg)`;
+                });
+                state.rafPhysicsId = requestAnimationFrame(physicsStep);
+            }
+            physicsStep();
+        }
+
+        function repairCalculator() {
+            state.isBroken = false;
+            if (state.rafPhysicsId) cancelAnimationFrame(state.rafPhysicsId);
+            const buttons = Array.from(el.classicPad.querySelectorAll('.calc-btn'));
+            buttons.forEach(btn => {
+                btn.classList.remove('falling');
+                btn.style.left = '';
+                btn.style.top = '';
+                btn.style.width = '';
+                btn.style.height = '';
+                btn.style.transform = '';
+            });
+            el.repairWrap.classList.add('hidden');
+            el.sarcasm.textContent = 'Калькулятор успешно собран по кусочкам!';
+            playClickSound('win');
+        }
+
+        /* =========================================================
+           9. ИСТОРИЯ-МЕССЕНДЖЕР С ЗАМЕТКАМИ
+           ========================================================= */
+        function addHistoryItem(expr, resultStr, rawVal) {
+            state.history.unshift({
+                id: Date.now() + Math.random(),
+                expr,
+                resultStr,
+                rawVal,
+                note: ''
+            });
+            if (state.history.length > 30) state.history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (!state.history.length) {
+                el.historyFeed.innerHTML = '';
+                el.historyFeed.appendChild(el.emptyHistory);
+                return;
+            }
+            el.historyFeed.innerHTML = state.history.map(item => `
+                <div class="rounded-2xl p-3 bg-black/20 border border-white/10 flex flex-col gap-1.5 text-sm">
+                    <div class="text-xs opacity-70 font-mono break-all">${item.expr} =</div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button data-use="${item.rawVal}" class="use-hist-btn font-mono font-extrabold text-base text-indigo-400 hover:underline cursor-pointer text-left">
+                            ${item.resultStr}
+                        </button>
+                        <button data-note-id="${item.id}" class="note-btn text-[11px] px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 transition cursor-pointer">
+                            ${item.note ? '✏️' : '+ заметка'}
+                        </button>
+                    </div>
+                    ${item.note ? `<div class="text-xs px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/20">📝 ${item.note}</div>` : ''}
+                    <div class="hidden note-input-wrap flex gap-1.5 pt-1" data-wrap="${item.id}">
+                        <input type="text" placeholder="Например: на пиццу" value="${item.note}" class="flex-1 text-xs px-2 py-1 rounded-lg bg-black/30 border border-white/15 outline-none text-white">
+                        <button data-save-note="${item.id}" class="px-2 py-1 rounded-lg bg-indigo-500 text-white text-xs font-bold cursor-pointer">ОК</button>
+                    </div>
+                </div>
+            `).join('');
+
+            el.historyFeed.querySelectorAll('.use-hist-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.expression = String(btn.dataset.use).replace('.', ',');
+                    state.displayValue = state.expression;
+                    renderScreen();
+                    playClickSound('key');
+                    showToast('Подставлено в поле ввода');
+                });
+            });
+
+            el.historyFeed.querySelectorAll('.note-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const wrap = el.historyFeed.querySelector(`[data-wrap="${btn.dataset.noteId}"]`);
+                    if (wrap) wrap.classList.toggle('hidden');
+                });
+            });
+
+            el.historyFeed.querySelectorAll('[data-save-note]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.dataset.saveNote);
+                    const wrap = el.historyFeed.querySelector(`[data-wrap="${id}"]`);
+                    const val = wrap.querySelector('input').value.trim();
+                    const found = state.history.find(h => h.id === id);
+                    if (found) found.note = val;
+                    renderHistory();
+                });
+            });
+        }
+
+        /* =========================================================
+           10. ЛОГИКА ВЫЧИСЛЕНИЙ + ВРУНИШКА + ИГРА
+           ========================================================= */
+        function handleEquals() {
+            const raw = state.expression.trim();
+            if (!raw) return;
+
+            // Если повторное нажатие после «Врунишки» — выдаём честный ответ
+            if (state.lastLiedExpr === raw && state.lastLiedTrueValue !== null) {
+                const trueVal = state.lastLiedTrueValue;
+                const formatted = formatNumber(trueVal);
+                state.displayValue = formatted;
+                state.lastResult = trueVal;
+                state.lastLiedExpr = null;
+                state.lastLiedTrueValue = null;
+                renderScreen();
+                updateEquivalents(trueVal);
+                el.sarcasm.textContent = 'Ладно-ладно, поймал! Вот настоящий ответ.';
+                addHistoryItem(raw, formatted, trueVal);
+                playClickSound('win');
+                return;
+            }
+
+            if (checkEasterEggs(raw)) return;
+
+            try {
+                const { value, steps } = evaluateWithSteps(raw);
+                let finalVal = value;
+                let lied = false;
+
+                // Режим «Врунишка»
+                if (el.liarToggle.checked && (raw.replace(/\s+/g, '') === '2+2' || Math.random() < 0.3)) {
+                    const delta = Math.random() < 0.5 ? 1 : -1;
+                    finalVal = value + delta;
+                    lied = true;
+                    state.lastLiedExpr = raw;
+                    state.lastLiedTrueValue = value;
+                } else {
+                    state.lastLiedExpr = null;
+                    state.lastLiedTrueValue = null;
+                }
+
+                const formatted = formatNumber(finalVal);
+                state.displayValue = formatted;
+                state.lastResult = finalVal;
+                renderScreen();
+                updateEquivalents(finalVal);
+
+                // Пошаговый разбор
+                if (steps.length > 1) {
+                    el.steps.textContent = steps.map((s, i) => `${i + 1}) ${s}`).join('  →  ');
+                    el.steps.classList.remove('hidden');
+                } else {
+                    el.steps.classList.add('hidden');
+                }
+
+                el.sarcasm.textContent = lied
+                    ? 'Хм... точно ли это? Нажми «=» ещё раз, если сомневаешься 😉'
+                    : generateSarcasm(raw, finalVal);
+
+                addHistoryItem(raw, formatted, finalVal);
+                playClickSound('eq');
+
+                // Проверка победы в игре «Цель»
+                if (state.mode === 'game') {
+                    if (Math.round(finalVal * 100) / 100 === state.game.target) {
+                        el.sarcasm.textContent = `🎉 ПОБЕДА! Ты добрался до цели ${state.game.target}!`;
+                        launchConfetti();
+                        playClickSound('win');
+                    } else if (state.game.movesLeft <= 0) {
+                        el.sarcasm.textContent = `Ходы закончились! Не дотянул до ${state.game.target}. Попробуй снова.`;
+                    }
+                }
+            } catch (err) {
+                if (err.message === 'DIV_ZERO') {
+                    state.displayValue = '∞???';
+                    renderScreen();
+                    breakCalculator();
+                } else {
+                    state.displayValue = 'Ошибка';
+                    renderScreen();
+                    el.sarcasm.textContent = 'Кажется, выражение записано немного криво.';
+                }
+            }
+        }
+
+        function appendInput(val) {
+            if (state.mode === 'game') {
+                if (state.game.movesLeft <= 0) {
+                    showToast('Ходы закончились! Нажми «Новая цель».');
+                    return;
+                }
+                state.game.movesLeft--;
+                el.gameMoves.textContent = state.game.movesLeft;
+            }
+            if (state.expression.length > 60) return;
+            state.expression += val;
+            state.displayValue = state.expression;
+            el.steps.classList.add('hidden');
+            renderScreen();
+            playClickSound('key');
+        }
+
+        function clearAll() {
+            state.expression = '';
+            state.displayValue = '0';
+            state.lastLiedExpr = null;
+            el.steps.classList.add('hidden');
+            el.equivBadge.classList.add('hidden');
+            el.sarcasm.textContent = 'Чистый лист. Начнём заново!';
+            renderScreen();
+            playClickSound('key');
+        }
+
+        function backspace() {
+            state.expression = state.expression.slice(0, -1);
+            state.displayValue = state.expression || '0';
+            renderScreen();
+            playClickSound('key');
+        }
+
+        /* =========================================================
+           11. МИНИ-ИГРА «ЦЕЛЬ»
+           ========================================================= */
+        function setupNewGame() {
+            const targets = [24, 36, 42, 50, 64, 75, 100, 120];
+            state.game.target = pickRandom(targets);
+            state.game.movesLeft = 5;
+            const breakable = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+            const k1 = pickRandom(breakable);
+            let k2 = pickRandom(breakable);
+            while (k2 === k1) k2 = pickRandom(breakable);
+            state.game.brokenKeys = [k1, k2];
+
+            el.gameTarget.textContent = state.game.target;
+            el.gameMoves.textContent = state.game.movesLeft;
+            el.gameBrokenInfo.textContent = `Сломаны: ${k1}, ${k2}`;
+
+            applyBrokenKeys();
+            clearAll();
+            showToast(`Новая цель: получить ${state.game.target} за 5 нажатий!`);
+        }
+
+        function applyBrokenKeys() {
+            el.classicPad.querySelectorAll('.calc-btn').forEach(btn => {
+                const v = btn.dataset.value;
+                if (state.mode === 'game' && v && state.game.brokenKeys.includes(v)) {
+                    btn.disabled = true;
+                } else {
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        /* =========================================================
+           12. РЕЖИМ «СЛАЙДЕРЫ»
+           ========================================================= */
+        function updateSliders() {
+            const a = Number(el.sliderA.value);
+            const b = Number(el.sliderB.value);
+            el.sliderAVal.textContent = a;
+            el.sliderBVal.textContent = b;
+            const expr = `${a} ${state.sliderOp} ${b}`;
+            el.expression.textContent = expr;
+
+            if (state.sliderOp === '÷' && b === 0) {
+                el.main.textContent = '∞ (на 0 нельзя)';
+                el.equivBadge.classList.add('hidden');
+                return;
+            }
+
+            let res = 0;
+            if (state.sliderOp === '+') res = a + b;
+            if (state.sliderOp === '-') res = a - b;
+            if (state.sliderOp === '×') res = a * b;
+            if (state.sliderOp === '÷') res = a / b;
+
+            state.lastResult = res;
+            el.main.textContent = formatNumber(res);
+            updateEquivalents(res);
+        }
+
+        /* =========================================================
+           13. ГОЛОСОВОЙ ВВОД (SpeechRecognition)
+           ========================================================= */
+        function startVoiceInput() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                showToast('Ваш браузер не поддерживает голосовой ввод 😕');
+                return;
+            }
+            const rec = new SR();
+            rec.lang = 'ru-RU';
+            rec.interimResults = false;
+            el.voiceIcon.textContent = '🔴';
+            showToast('Слушаю... например: «15 плюс 20»');
+
+            rec.onresult = (e) => {
+                const transcript = e.results[0][0].transcript.toLowerCase();
+                const parsed = transcript
+                    .replace(/плюс/g, '+')
+                    .replace(/минус/g, '-')
+                    .replace(/умножить на|умножить|на/g, '×')
+                    .replace(/разделить на|поделить на|делить на/g, '÷')
+                    .replace(/[^0-9+\-×÷().,]/g, '');
+
+                if (!parsed) {
+                    showToast(`Не понял выражение: «${transcript}»`);
+                } else {
+                    state.expression = parsed;
+                    state.displayValue = parsed;
+                    renderScreen();
+                    handleEquals();
+                }
+            };
+            rec.onerror = () => showToast('Ошибка распознавания речи');
+            rec.onend = () => { el.voiceIcon.textContent = '🎤'; };
+            rec.start();
+        }
+
+        /* =========================================================
+           14. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+           ========================================================= */
+        // Темы
+        function setTheme(theme) {
+            state.theme = theme;
+            el.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(b => {
+                const active = b.dataset.themeBtn === theme;
+                b.style.background = active ? 'var(--accent)' : 'transparent';
+                b.style.color = active ? (theme === 'cyberpunk' ? '#020617' : '#ffffff') : 'var(--text-main)';
+            });
+            playClickSound('key');
+        }
+        document.querySelectorAll('.theme-btn').forEach(b => {
+            b.addEventListener('click', () => setTheme(b.dataset.themeBtn));
+        });
+
+        // Режимы
+        function setMode(mode) {
+            state.mode = mode;
+            document.querySelectorAll('.mode-tab').forEach(t => {
+                const active = t.dataset.mode === mode;
+                t.style.background = active ? 'var(--accent)' : 'transparent';
+                t.style.color = active ? (state.theme === 'cyberpunk' ? '#020617' : '#ffffff') : 'var(--text-main)';
+            });
+
+            el.classicPad.classList.toggle('hidden', mode === 'sliders');
+            el.slidersPad.classList.toggle('hidden', mode !== 'sliders');
+            el.gameBanner.classList.toggle('hidden', mode !== 'game');
+
+            if (mode === 'game') {
+                setupNewGame();
+            } else {
+                applyBrokenKeys();
+                if (mode === 'sliders') updateSliders();
+                else renderScreen();
+            }
+            playClickSound('key');
+        }
+        document.querySelectorAll('.mode-tab').forEach(t => {
+            t.addEventListener('click', () => setMode(t.dataset.mode));
+        });
+
+        // Клик по кнопкам калькулятора
+        el.classicPad.addEventListener('click', (e) => {
+            const btn = e.target.closest('.calc-btn');
+            if (!btn || btn.disabled) return;
+            if (btn.dataset.value !== undefined) appendInput(btn.dataset.value);
+            if (btn.dataset.action === 'clear') clearAll();
+            if (btn.dataset.action === 'backspace') backspace();
+            if (btn.dataset.action === 'equals') handleEquals();
+        });
+
+        // Поддержка физической клавиатуры
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            if (state.mode === 'sliders') return;
+            if (/[0-9.+\-()]/.test(e.key)) appendInput(e.key);
+            else if (e.key === '*') appendInput('×');
+            else if (e.key === '/') { e.preventDefault(); appendInput('÷'); }
+            else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); handleEquals(); }
+            else if (e.key === 'Backspace') backspace();
+            else if (e.key === 'Escape') clearAll();
+        });
+
+        // Чипсы секретных кодов
+        document.querySelectorAll('.code-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (state.mode !== 'classic') setMode('classic');
+                state.expression = chip.dataset.code;
+                state.displayValue = chip.dataset.code;
+                renderScreen();
+                handleEquals();
+            });
+        });
+
+        // Слайдеры
+        el.sliderA.addEventListener('input', updateSliders);
+        el.sliderB.addEventListener('input', updateSliders);
+        document.querySelectorAll('.sop-btn').forEach(b => {
+            b.addEventListener('click', () => {
+                state.sliderOp = b.dataset.sop;
+                document.querySelectorAll('.sop-btn').forEach(x => {
+                    x.classList.remove('bg-indigo-500', 'text-white');
+                    x.classList.add('bg-black/25');
+                });
+                b.classList.add('bg-indigo-500', 'text-white');
+                b.classList.remove('bg-black/25');
+                updateSliders();
+                playClickSound('key');
+            });
+        });
+        el.saveSliderBtn.addEventListener('click', () => {
+            if (state.lastResult === null) return;
+            const expr = `${el.sliderA.value} ${state.sliderOp} ${el.sliderB.value}`;
+            addHistoryItem(expr, formatNumber(state.lastResult), state.lastResult);
+            showToast('Результат добавлен в историю!');
+            playClickSound('win');
+        });
+
+        // Кнопки управления
+        el.breakBtn.addEventListener('click', () => breakCalculator('Бабах! Вы сами нажали кнопку «Сломать».'));
+        el.repairBtn.addEventListener('click', repairCalculator);
+        el.voiceBtn.addEventListener('click', startVoiceInput);
+        el.newGameBtn.addEventListener('click', setupNewGame);
+        el.clearHistoryBtn.addEventListener('click', () => {
+            state.history = [];
+            renderHistory();
+            showToast('История очищена');
+        });
+        el.closeGhostBtn.addEventListener('click', () => {
+            el.ghostModal.classList.add('hidden');
+            el.body.classList.remove('cursed-mode');
+        });
+        el.equivBadge.addEventListener('click', () => {
+            state.equivIndex++;
+            if (state.lastResult !== null) updateEquivalents(state.lastResult);
+            playClickSound('key');
+        });
+        el.soundToggle.addEventListener('change', () => {
+            el.soundLabel.textContent = el.soundToggle.checked ? '🔊 Звук' : '🔇 Без звука';
+        });
+        el.copyBtn.addEventListener('click', () => {
+            const tmp = document.createElement('textarea');
+            tmp.value = el.main.textContent;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast('Скопировано в буфер обмена');
+        });
+
+        // Старт
+        setTheme('modern');
+        setMode('classic');
+    </script>
+</body>
+</html>
